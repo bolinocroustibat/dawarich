@@ -1,0 +1,42 @@
+<% distance_unit = current_user.safe_settings.distance_unit %>
+<tr id="<%= dom_id(flight) %>" class="hover:bg-base-200/50">
+  <td class="px-3 py-2.5 whitespace-nowrap">
+    <% if flight.flight_date.present? %>
+      <%= flight.flight_date.strftime('%Y-%m-%d') %>
+    <% elsif flight.departure_time.present? %>
+      <%= l(flight.departure_time, format: :long) %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td class="px-3 py-2.5">
+    <div class="font-medium">
+      <%= flight.from_code.presence || '?' %> → <%= flight.to_code.presence || '?' %>
+    </div>
+    <% if flight.from_name.present? || flight.to_name.present? %>
+      <div class="text-xs text-base-content/50">
+        <%= [flight.from_name, flight.to_name].compact_blank.join(' → ') %>
+      </div>
+    <% end %>
+  </td>
+  <td class="px-3 py-2.5">
+    <div><%= flight.airline_name.presence || '—' %></div>
+    <% if flight.flight_number.present? %>
+      <div class="text-xs text-base-content/50"><%= flight.flight_number %></div>
+    <% end %>
+  </td>
+  <td class="px-3 py-2.5 whitespace-nowrap">
+    <%= flight.departure_time.present? ? l(flight.departure_time, format: :short) : '—' %>
+  </td>
+  <td class="px-3 py-2.5 whitespace-nowrap">
+    <%= flight.arrival_time.present? ? l(flight.arrival_time, format: :short) : '—' %>
+  </td>
+  <td class="px-3 py-2.5 text-right whitespace-nowrap">
+    <% if flight.distance_km.present? %>
+      <%= number_with_delimiter(Stat.convert_distance(flight.distance_km * 1000, distance_unit).round(1)) %>
+      <%= distance_unit %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+</tr>

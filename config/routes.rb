@@ -126,6 +126,7 @@ Rails.application.routes.draw do
       get 'nearby'
     end
   end
+  resources :flights, only: %i[index]
   resources :exports, only: %i[index create destroy]
   resources :posters, only: %i[create destroy]
   resources :trips do

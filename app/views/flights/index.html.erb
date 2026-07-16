@@ -1,0 +1,81 @@
+<% content_for :title, 'Flights' %>
+
+<div class="w-full my-5">
+  <% has_airtrail = current_user.safe_settings.airtrail_url.present? %>
+
+  <%= render layout: 'shared/page_header', locals: { title: 'Flights' } do %>
+    <% if has_airtrail %>
+      <%= button_to 'Sync now', settings_background_jobs_path(job_name: 'start_airtrail_import'),
+          method: :post, class: 'btn btn-primary btn-sm',
+          data: { turbo_confirm: 'Sync flights from AirTrail now?' } %>
+    <% else %>
+      <%= link_to settings_integrations_path, class: 'btn btn-outline btn-sm' do %>
+        <%= icon 'plane', class: 'w-4 h-4' %> Configure AirTrail
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="border border-base-300 rounded-xl bg-base-200/50 p-4 mb-5">
+    <%= form_with url: flights_path, data: { turbo_method: :get }, method: :get do |f| %>
+      <div class="flex flex-col gap-3 md:flex-row md:items-end">
+        <div class="flex-1">
+          <%= f.label :start_at, class: "text-xs font-medium text-base-content/50 uppercase tracking-wider mb-1 block" %>
+          <%= f.datetime_local_field :start_at, include_seconds: false, max: "9999-12-31T23:59", class: "input input-bordered input-sm w-full", value: @start_at %>
+        </div>
+        <div class="flex-1">
+          <%= f.label :end_at, class: "text-xs font-medium text-base-content/50 uppercase tracking-wider mb-1 block" %>
+          <%= f.datetime_local_field :end_at, include_seconds: false, max: "9999-12-31T23:59", class: "input input-bordered input-sm w-full", value: @end_at %>
+        </div>
+        <%= f.submit "Search", class: "btn btn-primary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div id="flights" class="min-w-full">
+    <% if @flights.empty? && @start_at.blank? && @end_at.blank? %>
+      <div class="text-center py-16 px-8 bg-base-200 rounded-xl border-2 border-dashed border-base-300">
+        <h3 class="text-xl font-bold mb-3">No flights yet</h3>
+        <p class="text-base-content/50 mb-6 max-w-sm mx-auto">
+          Connect a self-hosted AirTrail instance in Integrations to sync and list your flight history here.
+        </p>
+        <%= link_to settings_integrations_path, class: 'btn btn-primary' do %>
+          <%= icon 'plane', class: 'w-4 h-4' %> Go to Integrations
+        <% end %>
+      </div>
+    <% else %>
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-4">
+        <div class="text-sm text-base-content/50">
+          <%= page_entries_info @flights, entry_name: 'flight' %>
+        </div>
+      </div>
+
+      <div class="flex justify-center mb-4">
+        <%= paginate @flights %>
+      </div>
+
+      <div class="border border-base-300 rounded-xl overflow-x-auto">
+        <table class="table table-sm w-full">
+          <thead class="bg-base-200">
+            <tr>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50">Date</th>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50">Route</th>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50">Airline</th>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50">Departure</th>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50">Arrival</th>
+              <th class="px-3 py-2.5 text-xs uppercase tracking-wider text-base-content/50 text-right">Distance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @flights.each do |flight| %>
+              <%= render flight %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-center mt-4">
+        <%= paginate @flights %>
+      </div>
+    <% end %>
+  </div>
+</div>
